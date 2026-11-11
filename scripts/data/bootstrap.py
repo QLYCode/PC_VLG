@@ -4,9 +4,9 @@ from pathlib import Path
 
 
 def run_prepare(dataset,split):
-    root=Path(__file__).resolve().parent; out=root/'data'/dataset; out.mkdir(parents=True,exist_ok=True)
+    root=Path(__file__).resolve().parents[2]; out=root/'data'/dataset; out.mkdir(parents=True,exist_ok=True)
     sp=out/'patient_split.json'; sp.write_text(json.dumps(split,indent=2))
-    subprocess.run([sys.executable,'prepare_pc_vlg_data.py','--split-json',str(sp),'--dataset',dataset,'--out',str(out)],cwd=str(root),check=True)
+    subprocess.run([sys.executable,'-m','scripts.data.prepare_volumes','--split-json',str(sp),'--dataset',dataset,'--out',str(out)],cwd=str(root),check=True)
 
 
 def acdc(raw_root,test_list_path):

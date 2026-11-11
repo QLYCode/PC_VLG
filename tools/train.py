@@ -107,7 +107,11 @@ def main():
         with torch.cuda.amp.autocast(enabled=amp):
             mc=coarse(image)
             if isinstance(mc,(tuple,list)): mc=mc[0]
-            mr=refined(image,mc,midline,label,labeled,coordinate_transform=affine)
+            graph_warmup=max(1,int(cfg.get('graph_warmup_steps',1)))
+            graph_strength=min(1.0,max(0.0,step/graph_warmup))
+            mr=refined(image,mc,midline,label,labeled,coordinate_transform=affine,
+                       graph_strength=graph_strength,
+                       alignment_confidence_threshold=cfg.get('alignment_confidence_threshold',0.0))
             loss,parts=stable_loss(mc,mr,teacher_prob,label,labeled,step,cfg)
         if not torch.isfinite(loss): raise FloatingPointError('Non-finite loss at step '+str(step))
         scaler.scale(loss).backward(); scaler.unscale_(optc); scaler.unscale_(optr)

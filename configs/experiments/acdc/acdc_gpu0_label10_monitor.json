@@ -1,12 +1,16 @@
 {
   "dataset": "acdc",
   "classes": 4,
-  "concepts": ["right ventricle", "myocardium", "left ventricle"],
-  "manifest": "/ntuzfs/luyi/SSL4MIS/PC-VLG/data/acdc/manifest.json",
-  "medsam": "/ntuzfs/luyi/SSL4MIS/PC-VLG/assets/medsam_vit_b.pth",
-  "text_bank": "/ntuzfs/luyi/SSL4MIS/PC-VLG/assets/text_acdc/text_bank.pt",
-  "pubmed_bert": "/ntuzfs/luyi/SSL4MIS/PC-VLG/assets/pubmed_bert",
-  "knowledge": "/ntuzfs/luyi/SSL4MIS/PC-VLG/configs/pc_vlg/acdc_knowledge.json",
+  "concepts": [
+    "right ventricle",
+    "myocardium",
+    "left ventricle"
+  ],
+  "manifest": "data/acdc/manifest.json",
+  "medsam": "assets/medsam_vit_b.pth",
+  "text_bank": "assets/text_acdc/text_bank.pt",
+  "pubmed_bert": "assets/pubmed_bert",
+  "knowledge": "configs/acdc/knowledge.json",
   "iterations": 20000,
   "batch_size": 4,
   "labeled_bs": 2,
@@ -18,7 +22,7 @@
   "workers": 4,
   "literal_eq13": false,
   "lr_coarse": 0.003,
-  "lr_refined": 1e-5,
+  "lr_refined": 1E-05,
   "lr_warmup": 500,
   "ema_decay": 0.99,
   "patience": 8,
@@ -33,5 +37,5 @@
   "run_test": false,
   "test_every_validation": true,
   "variant": "stability_v2_gpu_overlap_test_monitor",
-  "init_checkpoint": "/ntuzfs/luyi/SSL4MIS/PC-VLG/runs/acdc_label10/best.pt"
+  "init_checkpoint": "runs/acdc_label10/best.pt"
 }

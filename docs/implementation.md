@@ -19,16 +19,16 @@ Source: Paper-6229.pdf, PC-VLG: Position-Correlated Vision-Language Graph Alignm
 
 ```
 # Data preparation: bootstrap ACDC now; wait for verified FLARE archives then prepare it
-python bootstrap_pc_vlg_data.py acdc --raw-root /path/to/ACDC/raw --acdc-test-list /path/to/test.list
-python bootstrap_pc_vlg_data.py flare21 --raw-root data/raw/FLARE21
+python -m scripts.data.bootstrap acdc --raw-root /path/to/ACDC/raw --acdc-test-list /path/to/test.list
+python -m scripts.data.bootstrap flare21 --raw-root data/raw/FLARE21
 # Explicit NIfTI split JSON is also accepted
-python prepare_pc_vlg_data.py --dataset acdc --split-json patient_split.json --out data/acdc
+python -m scripts.data.prepare_volumes --dataset acdc --split-json patient_split.json --out data/acdc
 # Download assets (system CA bundle is used; TLS verification remains enabled)
-python download_pc_vlg_assets.py
+python -m scripts.data.download_assets
 # Equation, gradient, leakage and four-stage integration tests
 OMP_NUM_THREADS=2 python -m unittest discover -s tests -p test_pc_vlg.py -v
 # Queue: GPU3, four jobs (two datasets x10%/20%), no simultaneous jobs
-bash launch_pc_vlg_queue.sh
+bash scripts/queue/launch.sh
 ```
 
 Queue can skip a dataset still downloading and start another ready dataset. Each dataset's first job performs text adaptation and two full-model training steps before formal training. It checks GPU free memory before starting, locks the queue against duplicates, records states in `runs/queue_gpu3/status.json`, and continues the next job when a job completes. A failed job is recorded and is not silently retried. `waiting_inputs` is NOT reported as running training. Queue and bootstrap processes must remain alive; all are launched detached on the server.

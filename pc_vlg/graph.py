@@ -22,20 +22,15 @@ class PositionCorrelatedGraph(nn.Module):
         self.relations = nn.Embedding(relations,256)
         self.relation_score = nn.Linear(256,1,bias=False)
         self.ffn = nn.Sequential(nn.Linear(dim,dim*4),nn.GELU(),nn.Linear(dim*4,dim))
-        # Sharpen query-to-pixel localization gradually; start neutral for stability.
-        self.alignment_logit_scale = nn.Parameter(torch.zeros(()))
-        # Keep graph messages a small residual early in training to limit noisy propagation.
-        self.graph_residual_scale = nn.Parameter(torch.tensor(0.2))
-
-    def forward(self, feature, query, relation_ids, midline, coordinate_transform=None):
+    def forward(self, feature, query, relation_ids, midline, coordinate_transform=None,
+                graph_strength=1.0, confidence_threshold=0.0):
         b,d,h,w=feature.shape
         if query.shape[1]<2 or h*w<2:
             raise ValueError('graph requires >=2 concepts and >=2 spatial positions')
         # FP32 attention statistics prevent low-precision entropy/softmax overflow.
         with torch.autocast(device_type=feature.device.type, enabled=False):
             s=feature.float().flatten(2).transpose(1,2); q=query.float()
-            align_scale=self.alignment_logit_scale.exp().clamp(0.5,2.0)
-            alpha=((self.vq(q) @ self.vs(s).transpose(1,2))*align_scale).softmax(-1)
+            alpha=(self.vq(q) @ self.vs(s).transpose(1,2)).softmax(-1)
             visual=alpha @ s
             yy,xx=torch.meshgrid(torch.linspace(0,1,h,device=s.device),torch.linspace(0,1,w,device=s.device),indexing='ij')
             xy=torch.stack((xx,yy),-1).reshape(h*w,2)
@@ -55,11 +50,13 @@ class PositionCorrelatedGraph(nn.Module):
             logits=logits.masked_fill(mask,float('-inf'))
             entropy=-(alpha*alpha.clamp_min(1e-12).log()).sum(-1)/math.log(h*w)
             certainty=(1-entropy).clamp(0,1)
+            if confidence_threshold > 0:
+                certainty=((certainty-confidence_threshold)/(1-confidence_threshold)).clamp(0,1)
             gate=certainty[:,:,None]*certainty[:,None,:]
             edges=logits.softmax(-1)*gate  # gate AFTER softmax; do not renormalize
-            residual_scale=self.graph_residual_scale.clamp(0.05,0.5)
-            nodes=self.ffn(nodes+residual_scale*(edges @ self.message(nodes)))
+            strength=float(max(0.,min(1.,graph_strength)))
+            nodes=self.ffn(nodes+strength*(edges @ self.message(nodes)))
             beta=(self.back(nodes) @ s.transpose(1,2)).softmax(1)
-            refined=s+residual_scale*(beta.transpose(1,2) @ self.out(nodes))
+            refined=s+strength*(beta.transpose(1,2) @ self.out(nodes))
         result=refined.transpose(1,2).reshape(b,d,h,w).to(feature.dtype)
         return result,dict(alpha=alpha,centroids=centroid,entropy=entropy,edges=edges,nodes=nodes)

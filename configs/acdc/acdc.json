@@ -1,17 +1,16 @@
 {
-  "dataset": "flare21",
-  "classes": 5,
+  "dataset": "acdc",
+  "classes": 4,
   "concepts": [
-    "liver",
-    "kidney",
-    "spleen",
-    "pancreas"
+    "right ventricle",
+    "myocardium",
+    "left ventricle"
   ],
-  "manifest": "data/flare21/manifest.json",
+  "manifest": "data/acdc/manifest.json",
   "medsam": "assets/medsam_vit_b.pth",
-  "text_bank": "assets/text_flare21/text_bank.pt",
+  "text_bank": "assets/text_acdc/text_bank.pt",
   "pubmed_bert": "assets/pubmed_bert",
-  "knowledge": "configs/pc_vlg/flare21_knowledge.json",
+  "knowledge": "configs/acdc/knowledge.json",
   "iterations": 90000,
   "batch_size": 4,
   "labeled_bs": 2,

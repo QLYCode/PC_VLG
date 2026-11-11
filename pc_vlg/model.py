@@ -87,7 +87,8 @@ class VLGRNet(nn.Module):
         super().train(mode); self.prior.eval()
         return self
 
-    def forward(self,image,coarse,midline,labels=None,labeled=None,return_graph=False,coordinate_transform=None):
+    def forward(self,image,coarse,midline,labels=None,labeled=None,return_graph=False,coordinate_transform=None,
+                graph_strength=1.0,alignment_confidence_threshold=0.0):
         boxes,valid=self.prompts(coarse,labels,labeled)
         encoded,prompt=self.prior(image,boxes,valid)
         # Six query blocks read a compact image memory, avoiding global pixel self-attention.
@@ -100,7 +101,8 @@ class VLGRNet(nn.Module):
             previous=stop
             visual=F.interpolate(visual.float(),size=(size,size),mode='bilinear',align_corners=False)
             visual=self.visual[g](visual,torch.cat((prompt,query),1))
-            visual,trace=self.graphs[g](visual,query,self.relation_ids,midline,coordinate_transform)
+            visual,trace=self.graphs[g](visual,query,self.relation_ids,midline,coordinate_transform,
+                                        graph_strength,alignment_confidence_threshold)
             if return_graph: traces.append(trace)
         logits=F.interpolate(self.head(visual).float(),size=image.shape[-2:],mode='bilinear',align_corners=False)
         return (logits,traces) if return_graph else logits

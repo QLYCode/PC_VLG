@@ -1,8 +1,8 @@
 import tempfile,unittest,zipfile,json,hashlib
 from pathlib import Path
 from unittest.mock import patch
-import bootstrap_pc_vlg_data as bootstrap
-from download_flare21 import verify
+from scripts.data import bootstrap
+from scripts.data.download_flare21 import verify
 
 class FlareTests(unittest.TestCase):
     def test_checksum_rejects_corruption(self):

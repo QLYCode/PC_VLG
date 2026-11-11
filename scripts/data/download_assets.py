@@ -26,7 +26,7 @@ def fetch(url,target,expected=None):
 
 
 def main():
-    root=Path(__file__).resolve().parent; assets=root/'assets'; assets.mkdir(exist_ok=True)
+    root=Path(__file__).resolve().parents[2]; assets=root/'assets'; assets.mkdir(exist_ok=True)
     sources={}
     try:
         url='https://huggingface.co/maregu2023/medsam-2d/resolve/main/medsam_vit_b.pth'
