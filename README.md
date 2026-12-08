@@ -1,6 +1,5 @@
 <div align="center">
 
-# PC-VLG
 
 ### Position-Correlated Vision–Language Graph Alignment for Semi-Supervised Medical Image Segmentation
 
